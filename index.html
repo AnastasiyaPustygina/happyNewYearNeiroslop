@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Новогодняя доска</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light;--line:#1b2a5c;--paper:#fff;--ink:#1b2a5c;--red:#ff5a6e;--yellow:#ffd23f;--mint:#3ddc97;--sky:#5cc8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    html,body{height:100%;margin:0}
+    body{font-family:'Fredoka','Trebuchet MS','Segoe UI',sans-serif;color:var(--ink);overflow:hidden;display:flex;flex-direction:column;
+      background:linear-gradient(#4aa8ff,#9fe0ff 70%,#d9f3ff)}
+    body::after{content:"";position:fixed;left:-5%;right:-5%;bottom:-40px;height:110px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;border-top:4px solid var(--line);z-index:0}
+    .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+    @keyframes fall{to{transform:translateY(105vh) translateX(30px)}}
+    .garland{position:relative;z-index:3;height:84px;flex:none}
+    .garland svg{width:100%;height:100%;display:block}
+    .bulb{animation:blink 1.2s ease-in-out infinite}
+    @keyframes blink{0%,100%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 6px currentColor) drop-shadow(0 0 16px currentColor)}50%{opacity:.55;filter:brightness(.9) drop-shadow(0 0 2px currentColor)}}
+    main{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}
+    .board{position:relative;width:min(960px,100%);height:100%;max-height:560px;border-radius:26px;overflow:hidden;border:5px solid var(--line);
+      background:#f7c98b;box-shadow:7px 7px 0 var(--line)}
+    .board::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#e0a95f 2px,transparent 2.5px);background-size:18px 18px}
+    .empty{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;text-align:center;padding:24px;font-size:clamp(1.1rem,3.2vw,1.6rem);font-weight:600;line-height:1.35}
+    .empty span{background:#fff;border:4px solid var(--line);border-radius:22px;padding:14px 20px;box-shadow:5px 5px 0 var(--line)}
+    .grid{position:absolute;left:10px;right:10px;top:46px;bottom:10px;display:grid;gap:7px;z-index:2}
+    .cell{position:relative;min-width:0;min-height:0;border:2px dashed rgba(27,42,92,.28);border-radius:10px;background:rgba(255,255,255,.25)}
+    .photo{position:absolute;inset:0;cursor:pointer;transition:transform .2s;background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:3px;box-sizing:border-box;box-shadow:2px 2px 0 var(--line);z-index:2}
+    .photo:hover{transform:scale(1.1) rotate(0deg)!important;z-index:9}
+    .photo img{width:100%;height:100%;object-fit:cover;display:block;background:#ddd;border-radius:4px}
+    .tape{position:absolute;top:-7px;left:50%;width:28px;height:11px;margin-left:-14px;background:var(--red);border:2px solid var(--line);border-radius:4px;transform:rotate(-4deg);z-index:3}
+    .pager{position:absolute;top:6px;right:10px;z-index:5;display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:999px;padding:2px 8px;font-weight:700;font-size:.9rem}
+    .pager button{padding:0 10px;font-size:1.1rem;line-height:1.3;box-shadow:0 2px 0 var(--line)}
+    .pager button:disabled{opacity:.35;cursor:default}
+    #vimg{max-height:50vh}
+    .msg{margin:10px 0;padding:10px;border-radius:12px;border:3px solid var(--line);background:#fff6c9;font-weight:600;text-align:center;white-space:pre-wrap;word-break:break-word;max-height:22vh;overflow:auto}
+    .msg.locked{background:#e8f4ff}
+    .steps{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 14px 0}
+    .steps div{background:#fff;border:3px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:600;box-shadow:3px 3px 0 var(--line)}
+    .steps b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--yellow);border:2px solid var(--line);font-size:.8rem}
+    footer{position:relative;z-index:3;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 16px 16px}
+    button.main{font:700 1.15rem 'Fredoka','Trebuchet MS',sans-serif;letter-spacing:.06em;padding:14px 32px;border:4px solid var(--line);border-radius:999px;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 6px 0 var(--line);transition:transform .1s,box-shadow .1s}
+    button.main:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--line)}
+    button.main:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+    button.main:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:0 6px 0 var(--line)}
+    .hint{font-size:.85rem;font-weight:600;min-height:1em;text-align:center;color:var(--line)}
+    dialog{border:4px solid var(--line);border-radius:22px;padding:18px;width:min(380px,90vw);background:#fff;color:var(--ink);font-family:inherit;box-shadow:7px 7px 0 var(--line)}
+    dialog::backdrop{background:#1b2a5ccc}
+    dialog h2{margin:0 0 8px;font-size:1.15rem}
+    dialog img{width:100%;max-height:200px;object-fit:contain;border-radius:10px;background:#eef;border:3px solid var(--line);box-sizing:border-box}
+    textarea{width:100%;box-sizing:border-box;height:90px;margin:10px 0;padding:10px;border-radius:12px;border:3px solid var(--line);font:inherit;resize:none}
+    .row{display:flex;gap:8px;justify-content:flex-end}
+    .row button{font:600 1rem inherit;font-family:inherit;padding:9px 18px;border-radius:999px;border:3px solid var(--line);cursor:pointer;color:var(--ink)}
+    .ok{background:var(--mint)}.no{background:#fff}
+    @media(max-width:600px){.garland{height:64px}.steps div{font-size:.78rem;padding:4px 9px}}
+
+    .card{width:min(440px,100%);box-sizing:border-box;background:#fff;border:5px solid var(--line);border-radius:26px;box-shadow:7px 7px 0 var(--line);padding:22px;text-align:center;max-height:100%;overflow:auto}
+    .card h2{margin:0 0 8px;font-size:1.5rem}
+    .card p{margin:8px 0 14px;font-weight:500;line-height:1.35}
+    .card input{width:100%;box-sizing:border-box;padding:12px;border-radius:14px;border:3px solid var(--line);font:inherit;margin-bottom:12px}
+    .card button{margin:4px}
+    button.sec{font:600 .95rem 'Fredoka','Trebuchet MS',sans-serif;padding:8px 18px;border:3px solid var(--line);border-radius:999px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+    button.sec:active{transform:translateY(3px);box-shadow:none}
+    .tag{position:absolute;top:8px;left:12px;z-index:5;background:#fff;border:3px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:700;font-size:.9rem;white-space:nowrap;max-width:calc(100% - 150px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+    .mini{font-size:.9rem}
+  </style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="garland"><svg id="g" viewBox="0 0 1000 84" preserveAspectRatio="none"></svg></div>
+<main>
+  <div class="card" id="home"><h2>Новогодняя доска 🎄</h2><p>Загрузка…</p></div>
+  <div class="board" id="board" style="display:none">
+    <div class="tag" id="tag"></div>
+    <div class="pager" id="pager" style="display:none"><button class="sec" id="pp">‹</button><span id="pn"></span><button class="sec" id="pnx">›</button></div>
+    <div class="empty" id="empty"><span id="emptyTxt"></span></div>
+  </div>
+</main>
+<div class="steps" id="steps" style="display:none"><div><b>1</b>Нажми кнопку</div><div><b>2</b>Выбери фото</div><div><b>3</b>Напиши тайное послание на обороте</div></div>
+<footer id="foot" style="display:none">
+  <button class="main" id="main"></button>
+  <button class="sec" id="sec"></button>
+  <div class="hint" id="hint"></div>
+</footer>
+<dialog id="vdlg">
+  <h2>💌 Послание</h2>
+  <img id="vimg" alt="">
+  <div class="msg" id="vmsg"></div>
+  <div class="row"><button class="ok" id="vclose">Закрыть</button></div>
+</dialog>
+<input type="file" id="file" accept="image/*" hidden>
+<dialog id="dlg">
+  <h2>Фото готово! Напиши послание 💌</h2>
+  <img id="prev" alt="">
+  <textarea id="txt" maxlength="400" placeholder="Послание на обороте — его увидит только хозяин доски"></textarea>
+  <div class="row"><button class="no" id="cancel">Отмена</button><button class="ok" id="send">Прикрепить</button></div>
+</dialog>
+<script>
+  (function(){
+    var SUPABASE_URL='https://iyatojxmvbusrwnxzpxt.supabase.co';   // например https://abcdxyz.supabase.co
+    var SUPABASE_KEY='sb_publishable_XcIzg0_RUmj4Ncyvue0Xhg_xJzoNNBu'; // публичный ключ (anon / publishable)
+    var cols=['#ff5a6e','#ffd23f','#5cc8ff','#3ddc97','#ff9be8'];
+    var sn=document.getElementById('snow'),s='';
+    for(var i=0;i<40;i++){var z=2+Math.random()*3;s+='<i style="left:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(8+Math.random()*10)+'s;animation-delay:-'+(Math.random()*14)+'s"></i>'}
+    sn.innerHTML=s;
+
+    var g=document.getElementById('g'),h='';
+    for(var k=0;k<4;k++){var x0=k*250;h+='<path d="M'+x0+' 6 Q'+(x0+125)+' 50 '+(x0+250)+' 6" fill="none" stroke="#1b2a5c" stroke-width="4" vector-effect="non-scaling-stroke"/>'}
+    for(var k=0;k<4;k++){for(var j=1;j<=4;j++){
+      var t=j/5,x=k*250+t*250,y=6+4*t*(1-t)*44*0.5*2/1;y=6+(1-Math.pow(2*t-1,2))*22;
+      var c=cols[(k*4+j)%5];
+      h+='<rect x="'+(x-3)+'" y="'+(y)+'" width="6" height="7" rx="1.5" fill="#1b2a5c"/>';
+      h+='<ellipse class="bulb" cx="'+x+'" cy="'+(y+16)+'" rx="7" ry="10" fill="'+c+'" stroke="#1b2a5c" stroke-width="3" style="color:'+c+';animation-delay:'+(((k*4+j)%5)*.35)+'s"/>';
+    }}
+    g.innerHTML=h;function shrink(file){return new Promise(function(res,rej){
+      var r=new FileReader();r.onerror=rej;
+      r.onload=function(){var im=new Image();im.onerror=rej;
+        im.onload=function(){var m=420,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+          c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};
+        im.src=r.result};
+      r.readAsDataURL(file)})}
+    var $=function(i){return document.getElementById(i)};
+    function el(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+    var mine=[],cur=null,own=false,privKey=null,photos={},notes={},pending=null,timer=null,lastSig='',page=0,openId=null,PER=20;
+    var vdlg=$('vdlg'),board=$('board'),empty=$('empty'),hint=$('hint'),file=$('file'),dlg=$('dlg');
+    function say(t){hint.textContent=t||''}
+    function hash(s){s=String(s);var n=2166136261;for(var i=0;i<s.length;i++){n^=s.charCodeAt(i);n=Math.imul(n,16777619)>>>0}n^=n>>>15;n=Math.imul(n,2246822519)>>>0;n^=n>>>13;return n>>>0}
+    function tob(b){var a=new Uint8Array(b),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+    function fromb(b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
+    function u8(s){return btoa(unescape(encodeURIComponent(s)))}
+    function un8(s){return decodeURIComponent(escape(atob(s)))}
+
+    /* ---------- хранилище на этом устройстве ---------- */
+    function loadMine(){try{mine=JSON.parse(localStorage.getItem('ngboards')||'[]')}catch(e){mine=[]}}
+    function saveMine(){try{localStorage.setItem('ngboards',JSON.stringify(mine))}catch(e){}}
+    function findMine(slug){for(var i=0;i<mine.length;i++)if(mine[i].slug===slug)return mine[i];return null}
+
+    /* ---------- Supabase (обычный REST, без библиотек) ---------- */
+    function api(path,body,prefer){
+      var h={apikey:SUPABASE_KEY,'Content-Type':'application/json'};if(prefer)h.Prefer=prefer;
+      return fetch(SUPABASE_URL+'/rest/v1/'+path,{method:'POST',headers:h,body:JSON.stringify(body)}).then(function(r){
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        return r.text().then(function(t){return t?JSON.parse(t):null});
+      });
+    }
+
+    /* ---------- шифрование посланий ---------- */
+    var RSA={name:'RSA-OAEP',hash:'SHA-256'};
+    async function encrypt(text,pubJson){
+      var pub=await crypto.subtle.importKey('jwk',JSON.parse(pubJson),RSA,false,['encrypt']);
+      var ak=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+      var iv=crypto.getRandomValues(new Uint8Array(12));
+      var c=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},ak,new TextEncoder().encode(text));
+      var k=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,await crypto.subtle.exportKey('raw',ak));
+      return {k:tob(k),iv:tob(iv),c:tob(c)};
+    }
+    async function decrypt(e){
+      var raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},privKey,fromb(e.k));
+      var ak=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+      var p=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(fromb(e.iv))},ak,fromb(e.c));
+      return new TextDecoder().decode(p);
+    }
+
+    /* ---------- доски ---------- */
+    function linkFor(slug){return location.href.split('#')[0]+'#'+slug}
+    function copyText(text,okMsg){
+      var ok=function(){say(okMsg)},bad=function(){say('Скопируй вручную: '+text)};
+      try{navigator.clipboard.writeText(text).then(ok,bad)}catch(e){bad()}
+    }
+    async function createBoard(name){
+      var kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+      var pub=JSON.stringify(await crypto.subtle.exportKey('jwk',kp.publicKey)),priv=JSON.stringify(await crypto.subtle.exportKey('jwk',kp.privateKey));
+      var slug='b-'+Math.random().toString(36).slice(2,10).padEnd(8,'x');
+      await api('boards',{slug:slug,name:name,pub:pub},'return=minimal');
+      mine.push({slug:slug,name:name,priv:priv});saveMine();
+    }
+    function setMain(label,fn){var m=$('main');m.textContent=label;m.onclick=fn}
+
+    function showHome(note){
+      clearInterval(timer);cur=null;
+      board.style.display='none';$('steps').style.display='none';$('foot').style.display='none';
+      var h=$('home');h.style.display='block';h.innerHTML='';
+      h.appendChild(el('h2','Новогодняя доска 🎄'));
+      h.appendChild(el('p','Создай свою доску и отправь ссылку друзьям. Они прикрепят тебе фото и тайные послания, а послания сможешь прочитать только ты.'));
+      if(note)h.appendChild(el('p',note,'mini'));
+      var msg=el('p','','mini');
+      if(mine.length){
+        h.appendChild(el('p','Твои доски на этом устройстве:'));
+        mine.forEach(function(b){
+          var row=el('div');row.style.cssText='margin:0 0 10px';
+          row.appendChild(el('div','🎁 '+b.name));
+          var o=el('button','Открыть','sec');o.onclick=function(){location.hash=b.slug};
+          var l=el('button','Ссылка','sec');l.onclick=function(){copyText(linkFor(b.slug),'');msg.textContent='Ссылка скопирована: '+linkFor(b.slug)};
+          var k=el('button','Ключ','sec');k.onclick=function(){
+            var code=u8(JSON.stringify({s:b.slug,n:b.name,p:b.priv}));
+            copyText(code,'');msg.textContent='Ключ скопирован. Сохрани его в надёжном месте: по нему доску можно открыть на другом устройстве.'};
+          row.appendChild(o);row.appendChild(l);row.appendChild(k);h.appendChild(row);
+        });
+      }
+      var inp=el('input');inp.maxLength=40;inp.placeholder='Название доски, например: Доска Насти';
+      var b=el('button','СОЗДАТЬ ДОСКУ','main mini');
+      b.onclick=async function(){b.disabled=true;msg.textContent='Создаю…';
+        try{await createBoard(inp.value.trim()||'Новогодняя доска');showHome()}
+        catch(e){b.disabled=false;msg.textContent='Не получилось создать доску, попробуй ещё раз'}};
+      h.appendChild(inp);h.appendChild(b);h.appendChild(msg);
+      var rs=el('button','Восстановить доску по ключу','sec');
+      rs.onclick=function(){
+        var code=prompt('Вставь ключ доски');if(!code)return;
+        try{
+          var d=JSON.parse(un8(code.trim()));
+          if(!d.s||!d.p)throw 0;
+          api('rpc/get_board',{p_slug:d.s}).then(function(r){
+            if(!r||!r.length){msg.textContent='Такой доски нет на сервере';return}
+            if(!findMine(d.s)){mine.push({slug:d.s,name:r[0].name,priv:d.p});saveMine()}
+            showHome('Доска «'+r[0].name+'» восстановлена ✅');
+          }).catch(function(){msg.textContent='Не удалось проверить ключ'});
+        }catch(e){msg.textContent='Ключ не похож на настоящий'}
+      };
+      h.appendChild(el('div'));h.lastChild.appendChild(rs);
+    }
+
+    async function route(){
+      clearInterval(timer);photos={};notes={};cur=null;privKey=null;lastSig='';page=0;
+      var slug=location.hash.replace('#','');
+      if(!slug){showHome();return}
+      try{
+        var r=await api('rpc/get_board',{p_slug:slug});
+        if(!r||!r.length){showHome('Такой доски не нашлось. Проверь ссылку.');return}
+        cur={slug:slug,name:r[0].name,pub:r[0].pub};
+      }catch(e){showHome('Не удалось открыть доску. Проверь интернет.');return}
+      await showBoard();
+    }
+
+    async function showBoard(){
+      var m=findMine(cur.slug);own=!!m;
+      $('home').style.display='none';board.style.display='block';$('foot').style.display='flex';
+      $('tag').textContent='🎁 '+cur.name;
+      $('steps').style.display=own?'none':'flex';
+      $('emptyTxt').innerHTML=own?'Пока пусто.<br>Отправь ссылку друзьям 👇':'Здесь пока пусто.<br>Прикрепи первое фото!';
+      var sec=$('sec');
+      if(own){
+        setMain('СКОПИРОВАТЬ ССЫЛКУ',function(){copyText(linkFor(cur.slug),'Ссылка скопирована! Отправь её друзьям 🎁')});
+        say('Отправь ссылку друзьям: они прикрепят фото, а послания на обороте увидишь только ты 🔒');
+        sec.textContent='На главную';
+        try{privKey=await crypto.subtle.importKey('jwk',JSON.parse(m.priv),RSA,false,['decrypt'])}catch(e){say('Не получилось прочитать ключ: фото видны, а тексты не открыть.')}
+      }else{
+        setMain('ПРИКРЕПИТЬ ФОТО',function(){file.value='';file.click()});
+        say('Нажми на фото, чтобы открыть его крупно. Послания читает только хозяин доски 🔒');
+        sec.textContent='Создать свою доску';
+      }
+      sec.onclick=function(){location.hash=''};
+      loadPhotos();
+      timer=setInterval(loadPhotos,8000);
+    }
+
+    async function loadPhotos(){
+      if(!cur)return;
+      var slug=cur.slug;
+      try{
+        var rows=await api('rpc/get_photos',{p_slug:slug});
+        if(!cur||cur.slug!==slug)return;
+        var sig=rows.map(function(r){return r.id}).join();
+        if(sig===lastSig)return;
+        lastSig=sig;photos={};
+        rows.forEach(function(r){photos[r.id]={img:r.img,enc:r.enc,ts:Date.parse(r.created_at)||0}});
+        decryptAll();render();
+      }catch(e){say('Не удалось загрузить фото')}
+    }
+
+    function decryptAll(){
+      if(!privKey)return;
+      Object.keys(photos).forEach(function(id){
+        var e=photos[id].enc;if(!e||id in notes)return;notes[id]=null;
+        decrypt(e).then(function(t){notes[id]=t;fillView()}).catch(function(){notes[id]='(не удалось расшифровать)';fillView()});
+      });
+    }
+
+    function fillView(){
+      if(!vdlg.open||!openId||!photos[openId])return;
+      var p=photos[openId],m=$('vmsg');
+      if(own){m.textContent=p.enc?(notes[openId]!=null?notes[openId]:'…'):'(без послания)';m.className='msg'}
+      else{m.textContent='Послание видит только хозяин доски 🔒';m.className='msg locked'}
+    }
+    function openPhoto(id){openId=id;$('vimg').src=photos[id].img;vdlg.showModal();fillView()}
+    $('vclose').onclick=function(){vdlg.close()};
+    vdlg.addEventListener('click',function(e){if(e.target===vdlg)vdlg.close()});
+
+    function render(){
+      if(!cur)return;
+      var all=Object.keys(photos).map(function(id){return{id:id,d:photos[id]}});
+      all.sort(function(a,b){return a.d.ts-b.d.ts||(a.id<b.id?-1:1)});
+      empty.style.display=all.length?'none':'grid';
+      var pages=Math.max(1,Math.ceil(all.length/PER));
+      page=Math.max(0,Math.min(pages-1,page));
+      /* переключатель страниц (если фото больше 20) */
+      $('pager').style.display=pages>1?'flex':'none';
+      $('pn').textContent=(page+1)+' / '+pages;
+      $('pp').disabled=page<=0;$('pnx').disabled=page>=pages-1;
+      /* раскладка: каждое фото занимает свою случайную, но всегда одинаковую пустую ячейку */
+      var items=all.slice(page*PER,page*PER+PER),cells=new Array(PER);
+      items.forEach(function(p){var c=hash(p.id)%PER;while(cells[c])c=(c+1)%PER;cells[c]=p});
+      var old=board.querySelector('.grid');if(old)old.remove();
+      var cols=board.clientWidth<560?4:5,rows=PER/cols;
+      var g=document.createElement('div');g.className='grid';
+      g.style.gridTemplateColumns='repeat('+cols+',1fr)';g.style.gridTemplateRows='repeat('+rows+',1fr)';
+      for(var i=0;i<PER;i++){
+        var cell=document.createElement('div');cell.className='cell';
+        var p=cells[i];
+        if(p){
+          var n=hash(p.id),e=document.createElement('div');e.className='photo';e.dataset.id=p.id;
+          e.style.transform='rotate('+(((n>>12)%7)-3)+'deg)';
+          e.innerHTML='<div class="tape"></div><img alt="">';
+          e.querySelector('img').src=p.d.img;
+          (function(id){e.onclick=function(){openPhoto(id)}})(p.id);
+          cell.appendChild(e);
+        }
+        g.appendChild(cell);
+      }
+      board.appendChild(g);
+    }
+    $('pp').onclick=function(){page--;render()};
+    $('pnx').onclick=function(){page++;render()};
+    var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,150)});
+
+    file.onchange=function(){
+      var f=file.files[0];if(!f)return;
+      shrink(f).then(function(url){pending=url;$('prev').src=url;$('txt').value='';dlg.showModal()})
+              .catch(function(){say('Не получилось открыть это фото')});
+    };
+    $('cancel').onclick=function(){dlg.close();pending=null};
+    $('send').onclick=async function(){
+      if(!pending||!cur)return;
+      var img=pending,text=$('txt').value.trim();dlg.close();pending=null;
+      try{
+        var d={board_slug:cur.slug,img:img};
+        if(text)d.enc=await encrypt(text,cur.pub);
+        await api('photos',d,'return=minimal');
+        say('Фото прикреплено! 🎉');
+        page=1e9;lastSig='';loadPhotos();
+      }catch(e){say('Не удалось прикрепить фото, попробуй ещё раз')}
+    };
+    window.addEventListener('hashchange',route);
+    loadMine();
+    if(SUPABASE_URL.indexOf('PASTE')===0){$('home').innerHTML='<h2>Нужна настройка</h2><p>Впиши адрес и ключ Supabase в начале скрипта (SUPABASE_URL и SUPABASE_KEY).</p>'}
+    else route();
+
+  })();
+</script>
+</body>
+</html>м
